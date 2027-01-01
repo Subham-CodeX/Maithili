@@ -4,9 +4,12 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import healthRoutes from "./routes/healthRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import roleRoutes from "./routes/roleRoutes.js";
 
 import {
   notFound,
+
   errorHandler,
 } from "./middleware/errorMiddleware.js";
 
@@ -21,9 +24,7 @@ import {
 const app = express();
 
 app.disable("x-powered-by");
-
 app.use(helmet());
-
 
 const allowedOrigins = (
   process.env.CLIENT_URL ||
@@ -52,6 +53,7 @@ app.use(
 
     allowedHeaders: [
       "Content-Type",
+
       "Authorization",
     ],
   })
@@ -82,7 +84,6 @@ if (
   app.use(morgan("dev"));
 }
 
-
 app.use(
   "/api",
 
@@ -95,7 +96,6 @@ app.use(
 
   csrfProtection
 );
-
 
 app.get(
   "/",
@@ -128,6 +128,17 @@ app.use(
   healthRoutes
 );
 
+app.use(
+  "/api/v1/auth",
+
+  authRoutes
+);
+
+app.use(
+  "/api/v1/roles",
+
+  roleRoutes
+);
 
 app.use(notFound);
 app.use(errorHandler);

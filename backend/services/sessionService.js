@@ -162,6 +162,27 @@ export const refreshSession = async (
 
   assertAccountEligible(user);
 
+  if (
+    user.passwordChangedAt &&
+    session.createdAt < user.passwordChangedAt
+  ) {
+    await revokeSession({
+      sessionId: session._id,
+
+      userId: user._id,
+
+      reason: "password_changed",
+    });
+
+    throw new ApiError(
+      401,
+
+      "Password changed. Please log in again.",
+
+      "SESSION_INVALID"
+    );
+  }
+
   const newRefreshToken =
     generateRefreshToken();
 
@@ -313,4 +334,42 @@ export const revokeAllUserSessions =
         },
       }
     );
+  };
+
+
+export const getActiveUserSessions =
+  async ({
+    userId,
+    currentSessionId,
+  }) => {
+    const sessions = await Session.find({
+      user: userId,
+
+      revokedAt: null,
+
+      expiresAt: {
+        $gt: new Date(),
+      },
+    })
+      .select(
+        "_id userAgent ipAddress createdAt lastUsedAt expiresAt"
+      )
+      .sort({
+        lastUsedAt: -1,
+      })
+      .lean();
+
+    return sessions.map((session) => ({
+      id: String(session._id),
+
+      userAgent: session.userAgent,
+      ipAddress: session.ipAddress,
+      createdAt: session.createdAt,
+      lastUsedAt: session.lastUsedAt,
+      expiresAt: session.expiresAt,
+
+      isCurrent:
+        String(session._id) ===
+        String(currentSessionId),
+    }));
   };
