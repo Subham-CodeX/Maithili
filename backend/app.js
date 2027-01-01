@@ -7,6 +7,7 @@ import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import roleRoutes from "./routes/roleRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
+import sellerProductRoutes from "./routes/sellerProductRoutes.js";
 
 import {
   notFound,
@@ -144,6 +145,11 @@ app.use(
 app.use(
   "/api/v1/admin/catalog",
   categoryRoutes
+);
+
+app.use(
+  "/api/v1/seller/products",
+  sellerProductRoutes
 );
 
 app.use(notFound);

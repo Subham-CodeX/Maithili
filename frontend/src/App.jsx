@@ -32,6 +32,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 
 import BuyerDashboard from "./pages/buyer/BuyerDashboard";
 import SellerDashboard from "./pages/seller/SellerDashboard";
+import ProductManagement from "./pages/seller/ProductManagement";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import CategoryManagement from "./pages/admin/CategoryManagement";
 
@@ -63,7 +64,6 @@ const buyerPages = [
 
 const sellerPages = [
   ["store", "My Store"],
-  ["products", "Product Management"],
   ["orders", "Order Management"],
   ["earnings", "Earnings & Settlements"],
 ];
@@ -254,6 +254,11 @@ export default function App() {
             <Route
               index
               element={<SellerDashboard />}
+            />
+
+            <Route
+              path="products"
+              element={<ProductManagement />}
             />
 
             <Route
