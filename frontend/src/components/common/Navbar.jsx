@@ -186,7 +186,7 @@ export default function Navbar() {
           ))}
 
           <Link
-            to="/account"
+            to="/my-account"
             onClick={() => setMenuOpen(false)}
             className="block py-3 text-sm text-primary"
           >

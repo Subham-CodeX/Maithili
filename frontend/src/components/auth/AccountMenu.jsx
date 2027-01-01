@@ -26,6 +26,7 @@ import useAuth from "../../hooks/useAuth";
 import {
   getRoleLabel,
   getAuthError,
+  getRoleRedirect,
 } from "../../utils/authUtils";
 
 import "../../styles/auth.css";
@@ -247,11 +248,47 @@ const AccountMenu = () => {
 
               <div className="auth-menu-divider" />
 
-              <div className="auth-menu-note">
-                Account dashboard and profile
-                settings are coming in Stage 2D
-                and later stages.
-              </div>
+              <Link
+                to={getRoleRedirect(user.role)}
+                className="auth-menu-item"
+                onClick={() => setOpen(false)}
+              >
+                <RoleIcon size={18} />
+
+                My Dashboard
+              </Link>
+
+              <Link
+                to={`${getRoleRedirect(user.role)}/profile`}
+                className="auth-menu-item"
+                onClick={() => setOpen(false)}
+              >
+                <UserRound size={18} />
+
+                My Profile
+              </Link>
+
+              <Link
+                to={`${getRoleRedirect(user.role)}/security`}
+                className="auth-menu-item"
+                onClick={() => setOpen(false)}
+              >
+                <ShieldCheck size={18} />
+
+                Security Settings
+              </Link>
+
+              <Link
+                to={`${getRoleRedirect(user.role)}/sessions`}
+                className="auth-menu-item"
+                onClick={() => setOpen(false)}
+              >
+                <RefreshCw size={18} />
+
+                Active Sessions
+              </Link>
+
+              <div className="auth-menu-divider" />
 
               <button
                 type="button"

@@ -81,11 +81,16 @@ export const getRoleLabel = (role) => {
 export const getRoleRedirect = (role) => {
   switch (role) {
     case ROLES.ADMIN:
-    case ROLES.SELLER:
-    case ROLES.BUYER:
-    default:
+      return "/admin";
 
-      return "/";
+    case ROLES.SELLER:
+      return "/seller";
+
+    case ROLES.BUYER:
+      return "/account";
+
+    default:
+      return "/unauthorized";
   }
 };
 
