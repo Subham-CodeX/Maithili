@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+*.env
+*.env.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Production builds
+dist/
+build/
+
+# Temporary uploads
+uploads/
+temp/
+tmp/
+
+# Testing
+coverage/
+
+# Private credentials
+*.pem
+*.key
+*.p12
+*.pfx
+serviceAccountKey.json
+firebase-adminsdk*.json
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

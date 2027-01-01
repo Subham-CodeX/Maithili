@@ -1,0 +1,128 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #650f28;
+  --color-primary-dark: #42091a;
+  --color-primary-light: #8d2945;
+
+  --color-gold: #d4af37;
+  --color-gold-light: #ead68b;
+  --color-gold-dark: #a88720;
+
+  --color-ivory: #fff8e7;
+  --color-cream: #f5ebd8;
+
+  --color-ink: #251c1e;
+  --color-muted: #78696d;
+
+  --font-sans: "Poppins", sans-serif;
+  --font-display: "Playfair Display", serif;
+  --font-bengali: "Noto Serif Bengali", serif;
+}
+
+:root {
+  font-family: "Poppins", sans-serif;
+
+  color: #251c1e;
+
+  background: #fff8e7;
+
+  font-synthesis: none;
+
+  text-rendering: optimizeLegibility;
+
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+a,
+button {
+  transition: all 0.25s ease;
+}
+
+:focus-visible {
+  outline: 2px solid #a88720;
+  outline-offset: 4px;
+}
+
+::selection {
+  background: #650f28;
+  color: #fff8e7;
+}
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2
+      rounded-md bg-primary px-6 py-3
+      text-sm font-medium text-ivory
+      hover:bg-primary-dark;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2
+      rounded-md bg-gold px-6 py-3
+      text-sm font-semibold text-primary-dark
+      hover:bg-gold-light;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2
+      rounded-md border border-primary
+      px-6 py-3 text-sm font-medium text-primary
+      hover:bg-primary hover:text-ivory;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold
+      text-primary md:text-4xl;
+  }
+
+  .section-label {
+    @apply text-xs font-semibold uppercase
+      tracking-[0.25em] text-gold-dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
