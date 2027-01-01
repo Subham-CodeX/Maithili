@@ -9,6 +9,12 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import SellerDashboard from "./pages/seller/SellerDashboard";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
+import AuthLayout from "./layouts/AuthLayout";
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import VerifyEmail from "./pages/auth/VerifyEmail";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 
 const upcomingPages = [
   ["/shop", "Shop Products"],
@@ -68,9 +74,36 @@ export default function App() {
             element={<SellerDashboard />}
           />
 
-        </>
-      )}
+          <Route element={<AuthLayout />}>
+            <Route
+              path="/login"
+              element={<Login />}
+            />
 
-    </Routes>
+            <Route
+              path="/register"
+              element={<Register />}
+            />
+
+            <Route
+              path="/verify-email"
+              element={<VerifyEmail />}
+            />
+
+            <Route
+              path="/forgot-password"
+              element={<ForgotPassword />}
+            />
+
+            <Route
+              path="/reset-password"
+              element={<ResetPassword />}
+            />
+          </Route>
+
+                  </>
+                )}
+
+              </Routes>
   );
 }

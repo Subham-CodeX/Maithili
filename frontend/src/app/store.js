@@ -3,6 +3,8 @@ import {
   createSlice,
 } from "@reduxjs/toolkit";
 
+import authReducer from "../features/auth/authSlice";
+
 const appSlice = createSlice({
   name: "app",
 
@@ -25,6 +27,7 @@ export const {
 export const store = configureStore({
   reducer: {
     app: appSlice.reducer,
+    auth: authReducer,
   },
 });
 

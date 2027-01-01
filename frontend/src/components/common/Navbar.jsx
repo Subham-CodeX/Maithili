@@ -10,10 +10,11 @@ import {
   Search,
   Heart,
   ShoppingBag,
-  UserRound,
   Menu,
   X,
 } from "lucide-react";
+
+import AccountMenu from "../auth/AccountMenu";
 
 const navigation = [
   {
@@ -125,13 +126,7 @@ export default function Navbar() {
             <Search size={21} />
           </button>
 
-          <Link
-            to="/account"
-            aria-label="My account"
-            className="hidden sm:block"
-          >
-            <UserRound size={21} />
-          </Link>
+          <AccountMenu />
 
           <Link
             to="/wishlist"

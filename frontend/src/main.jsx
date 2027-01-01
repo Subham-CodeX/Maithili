@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 import store from "./app/store";
 import App from "./App";
 import "./index.css";
+import AuthInitializer from "./components/auth/AuthInitializer";
 
 createRoot(
   document.getElementById("root")
@@ -16,7 +17,9 @@ createRoot(
 
       <BrowserRouter>
 
-        <App />
+        <AuthInitializer>
+          <App />
+        </AuthInitializer>
 
         <Toaster
           position="top-right"
