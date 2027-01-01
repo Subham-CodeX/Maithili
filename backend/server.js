@@ -11,6 +11,11 @@ import User from "./models/User.js";
 import Session from "./models/Session.js";
 import EmailOTP from "./models/EmailOTP.js";
 
+import Category from "./models/Category.js";
+import Subcategory from "./models/Subcategory.js";
+import Product from "./models/Product.js";
+import ProductVariant from "./models/ProductVariant.js";
+
 const PORT =
   process.env.PORT ||
   5000;
@@ -43,6 +48,24 @@ const startServer = async () => {
 
       EmailOTP.init(),
     ]);
+
+    await Promise.all([
+      Category.init(),
+
+      Subcategory.init(),
+
+      Product.init(),
+
+      ProductVariant.init(),
+    ]);
+
+    console.log(
+      "Catalog database models initialized"
+    );
+
+    console.log(
+      "Catalog database indexes ready"
+    );
 
     console.log(
       "Authentication models initialized"
@@ -89,6 +112,10 @@ const startServer = async () => {
 
         console.log(
           "Authentication foundation ready"
+        );
+
+        console.log(
+          "Catalog foundation ready"
         );
 
         console.log(

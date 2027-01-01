@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import roleRoutes from "./routes/roleRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
 
 import {
   notFound,
@@ -138,6 +139,11 @@ app.use(
   "/api/v1/roles",
 
   roleRoutes
+);
+
+app.use(
+  "/api/v1/admin/catalog",
+  categoryRoutes
 );
 
 app.use(notFound);

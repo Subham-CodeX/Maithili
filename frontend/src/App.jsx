@@ -33,6 +33,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import BuyerDashboard from "./pages/buyer/BuyerDashboard";
 import SellerDashboard from "./pages/seller/SellerDashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import CategoryManagement from "./pages/admin/CategoryManagement";
 
 // Account pages
 
@@ -300,6 +301,11 @@ export default function App() {
             <Route
               index
               element={<AdminDashboard />}
+            />
+
+            <Route
+              path="categories"
+              element={<CategoryManagement />}
             />
 
             <Route

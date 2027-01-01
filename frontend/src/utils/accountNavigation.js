@@ -11,6 +11,7 @@ import {
   Wallet,
   Users,
   ChartNoAxesCombined,
+  Layers,
 } from "lucide-react";
 
 import {
@@ -65,21 +66,31 @@ const roleModules = {
       path: "users",
       icon: Users,
     },
+
     {
       label: "Manage Sellers",
       path: "sellers",
       icon: Store,
     },
+
+    {
+      label: "Categories",
+      path: "categories",
+      icon: Layers,
+    },
+
     {
       label: "Manage Products",
       path: "products",
       icon: Package,
     },
+
     {
       label: "Manage Orders",
       path: "orders",
       icon: ShoppingBag,
     },
+
     {
       label: "Analytics",
       path: "analytics",
