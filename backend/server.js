@@ -7,6 +7,11 @@ import {
   validateAuthConfig,
 } from "./config/authConfig.js";
 
+import {
+  isCloudinaryConfigured,
+  configureCloudinary,
+} from "./config/cloudinary.js";
+
 import User from "./models/User.js";
 import Session from "./models/Session.js";
 import EmailOTP from "./models/EmailOTP.js";
@@ -38,6 +43,18 @@ const startServer = async () => {
       "Authentication configuration validated"
     );
 
+
+    if (isCloudinaryConfigured()) {
+      configureCloudinary();
+
+      console.log(
+        "Cloudinary media configuration loaded"
+      );
+    } else {
+      console.warn(
+        "Warning: Cloudinary media storage is not configured"
+      );
+    }
 
     await connectDB();
 
@@ -116,6 +133,10 @@ const startServer = async () => {
 
         console.log(
           "Catalog foundation ready"
+        );
+
+        console.log(
+          "Media foundation initialized"
         );
 
         console.log(
