@@ -127,31 +127,32 @@ export default function Home() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col items-center justify-center"
+            initial={{
+              opacity: 0,
+              scale: 0.95,
+            }}
+
+            animate={{
+              opacity: 1,
+              scale: 1,
+            }}
+
+            transition={{
+              duration: 0.8,
+            }}
+
+            className="flex items-center justify-center"
           >
 
             <img
               src="/maithili-logo.svg"
-              alt="Maithili decorative brand motif"
-              className="w-full max-w-[380px]"
+
+              alt="Maithili - মৈথিলী, Woven with Grace"
+
+              className="h-auto w-full max-w-[420px]"
             />
 
-            <p className="mt-4 font-bengali text-5xl font-semibold text-gold">
-
-              মৈথিলী
-
-            </p>
-
-            <p className="mt-3 text-xs tracking-[0.35em] text-ivory/70">
-
-              TRADITION WOVEN IN ELEGANCE
-
-            </p>
-
-          </motion.div>
+        </motion.div>
 
         </div>
 

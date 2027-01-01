@@ -3,8 +3,6 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
-
 import healthRoutes from "./routes/healthRoutes.js";
 
 import {
@@ -12,22 +10,35 @@ import {
   errorHandler,
 } from "./middleware/errorMiddleware.js";
 
+import {
+  apiLimiter,
+} from "./middleware/rateLimitMiddleware.js";
+
+import {
+  csrfProtection,
+} from "./middleware/csrfMiddleware.js";
+
 const app = express();
 
 app.disable("x-powered-by");
 
 app.use(helmet());
 
+
 const allowedOrigins = (
   process.env.CLIENT_URL ||
   "http://localhost:5173"
 )
   .split(",")
-  .map((origin) => origin.trim());
+  .map((origin) =>
+    origin.trim()
+  )
+  .filter(Boolean);
 
 app.use(
   cors({
     origin: allowedOrigins,
+
     credentials: true,
 
     methods: [
@@ -56,6 +67,7 @@ app.use(
 app.use(
   express.urlencoded({
     extended: true,
+
     limit: "1mb",
   })
 );
@@ -63,44 +75,60 @@ app.use(
 app.use(cookieParser());
 
 
-if (process.env.NODE_ENV === "development") {
+if (
+  process.env.NODE_ENV ===
+  "development"
+) {
   app.use(morgan("dev"));
 }
 
 
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+app.use(
+  "/api",
 
-  limit: 300,
+  apiLimiter
+);
 
-  standardHeaders: true,
 
-  legacyHeaders: false,
+app.use(
+  "/api/v1",
 
-  message: {
-    success: false,
+  csrfProtection
+);
 
-    message:
-      "Too many requests. Please try again later.",
-  },
-});
 
-app.use("/api", apiLimiter);
+app.get(
+  "/",
 
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
+  (req, res) => {
+    res.status(200).json({
+      success: true,
 
-    message: "Welcome to Maithili API",
+      message:
+        "Welcome to Maithili API",
 
-    application: "Maithili - মৈথিলী",
+      application:
+        "Maithili - মৈথিলী",
 
-    version: "1.0.0",
-  });
-});
+      version: "1.0.0",
+    });
+  }
+);
 
-app.use("/health", healthRoutes);
-app.use("/api/v1/health", healthRoutes);
+
+app.use(
+  "/health",
+
+  healthRoutes
+);
+
+app.use(
+  "/api/v1/health",
+
+  healthRoutes
+);
+
+
 app.use(notFound);
 app.use(errorHandler);
 
