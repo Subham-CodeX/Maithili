@@ -16,6 +16,7 @@ import AccountRedirect from "./routes/AccountRedirect";
 // Public pages
 
 import Home from "./pages/buyer/Home";
+import Shop from "./pages/buyer/Shop";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
@@ -46,7 +47,6 @@ import SessionsPage from "./pages/account/SessionsPage";
 import "./styles/account.css";
 
 const publicPages = [
-  ["/shop", "Shop Products"],
   ["/collections", "Collections"],
   ["/offers", "Offers"],
   ["/contact", "Contact Us"],
@@ -85,6 +85,11 @@ export default function App() {
         <Route
           index
           element={<Home />}
+        />
+
+        <Route
+          path="/shop"
+          element={<Shop />}
         />
 
         {publicPages.map(([path, title]) => (
