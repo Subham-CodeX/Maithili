@@ -4,14 +4,17 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-  "test": "echo \"Error: no test specified\" && exit 1",
+  "test": "npm run test:all",
   "start": "node server.js",
   "dev": "nodemon server.js",
   "create-admin": "node scripts/createAdmin.js",
   "seed:catalog": "node scripts/seedCatalog.js",
   "test:catalog": "node scripts/testCatalog.js",
   "test:media": "node scripts/testMedia.js",
-  "test:cloudinary": "node scripts/testCloudinary.js"
+  "test:cloudinary": "node scripts/testCloudinary.js",
+  "test:submission": "node scripts/testSubmissionMedia.js",
+  "test:integration": "node scripts/testIntegration.js",
+  "test:all": "npm run test:media && npm run test:submission && npm run test:catalog && npm run test:integration && npm run test:cloudinary"
 },
   "keywords": [],
   "author": "",
@@ -35,6 +38,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "nodemon": "^3.1.15"
+    "nodemon": "^3.1.15",
+    "supertest": "^7.3.2"
   }
 }

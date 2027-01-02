@@ -52,61 +52,50 @@ export const assertValidId = (
 export const validateCategorySelection =
   async ({
     categoryId,
-
     subcategoryId,
+    session = null,
   }) => {
     assertValidId(
       categoryId,
-
       "Category"
     );
 
     assertValidId(
       subcategoryId,
-
       "Subcategory"
     );
 
-    const [category, subcategory] =
-      await Promise.all([
-        Category.findOne({
-          _id: categoryId,
-
-          isActive: true,
-        }),
-
-        Subcategory.findOne({
-          _id: subcategoryId,
-
-          category: categoryId,
-
-          isActive: true,
-        }),
-      ]);
+    const category =
+      await Category.findOne({
+        _id: categoryId,
+        isActive: true,
+      }).session(session);
 
     if (!category) {
       throw new ApiError(
         400,
-
         "Category is invalid or inactive",
-
         "INVALID_CATEGORY"
       );
     }
 
+    const subcategory =
+      await Subcategory.findOne({
+        _id: subcategoryId,
+        category: categoryId,
+        isActive: true,
+      }).session(session);
+
     if (!subcategory) {
       throw new ApiError(
         400,
-
         "Subcategory is invalid, inactive or does not belong to this category",
-
         "INVALID_SUBCATEGORY"
       );
     }
 
     return {
       category,
-
       subcategory,
     };
   };
@@ -191,21 +180,20 @@ export const getOwnedVariant =
     };
   };
 
-
 export const validateProductForSubmission =
-  async (product) => {
+  async (
+    product,
+    session = null
+  ) => {
     if (
       ![
         PRODUCT_STATUS.DRAFT,
-
         PRODUCT_STATUS.REJECTED,
       ].includes(product.status)
     ) {
       throw new ApiError(
         409,
-
         "Product cannot be submitted in its current state",
-
         "INVALID_PRODUCT_STATUS"
       );
     }
@@ -213,17 +201,15 @@ export const validateProductForSubmission =
     if (!product.isActive) {
       throw new ApiError(
         400,
-
         "Product is inactive",
-
         "PRODUCT_INACTIVE"
       );
     }
 
     await validateCategorySelection({
       categoryId: product.category,
-
       subcategoryId: product.subcategory,
+      session,
     });
 
     const seller = await User.exists({
@@ -231,17 +217,16 @@ export const validateProductForSubmission =
 
       role: ROLES.SELLER,
 
-      accountStatus: ACCOUNT_STATUS.ACTIVE,
+      accountStatus:
+        ACCOUNT_STATUS.ACTIVE,
 
       isEmailVerified: true,
-    });
+    }).session(session);
 
     if (!seller) {
       throw new ApiError(
         403,
-
         "Seller account is not eligible",
-
         "SELLER_INELIGIBLE"
       );
     }
@@ -255,29 +240,26 @@ export const validateProductForSubmission =
     if (imageCount < 1) {
       throw new ApiError(
         400,
-
         "Add at least one product image",
-
         "PRODUCT_IMAGE_REQUIRED"
+      );
+    }
+
+    if (
+      imageCount >
+      CATALOG_LIMITS.MAX_IMAGES
+    ) {
+      throw new ApiError(
+        400,
+        "Maximum product image limit exceeded",
+        "PRODUCT_IMAGE_LIMIT"
       );
     }
 
     const variants =
       await ProductVariant.find({
         product: product._id,
-
-        isActive: true,
-      });
-
-    if (!variants.length) {
-      throw new ApiError(
-        400,
-
-        "Add at least one active product variant",
-
-        "PRODUCT_VARIANT_REQUIRED"
-      );
-    }
+      }).session(session);
 
     if (
       variants.length >
@@ -285,34 +267,49 @@ export const validateProductForSubmission =
     ) {
       throw new ApiError(
         400,
-
-        "Maximum 50 active variants allowed",
-
+        "Maximum 50 variants allowed",
         "VARIANT_LIMIT_EXCEEDED"
       );
     }
 
-    const defaultVariant =
-      variants.find(
+    const activeVariants =
+      variants.filter(
+        (variant) => variant.isActive
+      );
+
+    if (!activeVariants.length) {
+      throw new ApiError(
+        400,
+        "Add at least one active product variant",
+        "PRODUCT_VARIANT_REQUIRED"
+      );
+    }
+
+    const defaultVariants =
+      variants.filter(
         (variant) => variant.isDefault
       );
 
-    if (!defaultVariant) {
+    if (
+      defaultVariants.length !== 1 ||
+      !defaultVariants[0].isActive
+    ) {
       throw new ApiError(
         400,
-
-        "Select an active default variant",
-
+        "Select exactly one active default variant",
         "DEFAULT_VARIANT_REQUIRED"
       );
     }
 
     for (const variant of variants) {
+      variant.$session(session);
+
       await variant.validate();
     }
 
     return true;
   };
+
 
 
 export const isProductPublic =

@@ -303,7 +303,7 @@ productVariantSchema.pre(
     ) {
       const product = await Product.exists({
         _id: this.product,
-      });
+      }).session(this.$session());
 
       if (!product) {
         this.invalidate(

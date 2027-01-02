@@ -435,7 +435,7 @@ productSchema.pre(
         _id: this.seller,
 
         role: ROLES.SELLER,
-      });
+      }).session(this.$session());
 
       if (!seller) {
         this.invalidate(
@@ -453,7 +453,7 @@ productSchema.pre(
       const category =
         await Category.exists({
           _id: this.category,
-        });
+        }).session(this.$session());
 
       if (!category) {
         this.invalidate(
@@ -478,7 +478,7 @@ productSchema.pre(
           _id: this.subcategory,
 
           category: this.category,
-        });
+        }).session(this.$session());
 
       if (!subcategory) {
         this.invalidate(

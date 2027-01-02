@@ -25,8 +25,8 @@ import {
 } from "../validators/sellerProductValidators.js";
 
 import {
-  isManagedMedia,
-} from "./mediaCleanupService.js";
+  validateSubmissionMedia,
+} from "../validators/submissionMediaValidator.js";
 
 const editableStatuses = [
   PRODUCT_STATUS.DRAFT,
@@ -820,63 +820,25 @@ export const submitSellerProduct =
           session
         );
 
+        product.$session(session);
+
+        await product.validate();
+
         await validateProductForSubmission(
-          product
+          product,
+          session
         );
 
-        const images =
-          product.media.filter(
-            (item) =>
-              item.type === "image"
-          );
+        const variants =
+          await ProductVariant.find({
+            product: product._id,
+          }).session(session);
 
-        const primaryImages =
-          images.filter(
-            (item) => item.isPrimary
-          );
+        validateSubmissionMedia(
+          product,
+          variants
+        );
 
-        if (
-          primaryImages.length !== 1
-        ) {
-          throw new ApiError(
-            400,
-
-            "Select one primary product image",
-
-            "PRIMARY_IMAGE_REQUIRED"
-          );
-        }
-
-        const expectedPrefix =
-          `${process.env.MEDIA_ROOT_FOLDER?.trim() || "maithili"}` +
-          `/sellers/${sellerId}` +
-          `/products/${product._id}/gallery/`;
-
-        const invalidImage =
-          images.some(
-            (image) =>
-              !isManagedMedia(
-                image.publicId
-              ) ||
-
-              !image.publicId.startsWith(
-                expectedPrefix
-              ) ||
-
-              !image.url ||
-
-              image.format !== "webp"
-          );
-
-        if (invalidImage) {
-          throw new ApiError(
-            400,
-
-            "Upload all product images through the secure media manager",
-
-            "INVALID_PRODUCT_MEDIA"
-          );
-        }
 
         product.status =
           PRODUCT_STATUS.PENDING;
@@ -889,6 +851,10 @@ export const submitSellerProduct =
         product.reviewedBy = null;
 
         product.rejectionReason = "";
+
+        product.publishedAt = null;
+
+        product.isFeatured = false;
 
         await product.save({
           session,
