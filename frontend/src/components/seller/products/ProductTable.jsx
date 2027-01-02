@@ -13,6 +13,10 @@ import {
   formatProductPrice,
 } from "../../../utils/productUtils";
 
+import {
+  getPrimaryImage,
+} from "../../../utils/mediaValidation";
+
 export default function ProductTable({
   products,
   loading,
@@ -65,10 +69,9 @@ export default function ProductTable({
               product.summary || {};
 
             const image =
-              product.media?.find(
-                (item) => item.isPrimary
-              )?.url ||
-              product.media?.[0]?.url;
+              getPrimaryImage(
+                product.media || []
+              )?.url;
 
             return (
               <tr key={product._id}>

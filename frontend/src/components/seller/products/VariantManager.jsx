@@ -746,7 +746,7 @@ export default function VariantManager({
           disabled={locked || editorOpen}
           onClick={onNext}
         >
-          Continue to Review
+          Continue to Product Media
         </button>
       </div>
     </div>

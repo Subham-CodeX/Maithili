@@ -25,6 +25,13 @@ import ProductTable from "../../components/seller/products/ProductTable";
 import ProductForm from "../../components/seller/products/ProductForm";
 import VariantManager from "../../components/seller/products/VariantManager";
 
+import ProductMediaManager from "../../components/seller/products/ProductMediaManager";
+
+import {
+  getProductImages,
+  hasValidGallery,
+} from "../../utils/mediaValidation";
+
 import {
   getSellerCatalog,
   getSellerProductStats,
@@ -97,6 +104,8 @@ export default function ProductManagement() {
     useState("");
 
   const [busy, setBusy] = useState(false);
+  const [mediaBusy, setMediaBusy] =
+  useState(false);
   const detailController = useRef(null);
   const product = detail?.product || null;
   const variants = detail?.variants || [];
@@ -317,6 +326,7 @@ export default function ProductManagement() {
   };
 
   const closeEditor = () => {
+    if (mediaBusy) return;
     detailController.current?.abort();
 
     setDetail(null);
@@ -416,9 +426,23 @@ export default function ProductManagement() {
       variant.isDefault
   );
 
-  const hasMedia = Boolean(
-    product?.media?.length
+  const galleryImages =
+  getProductImages(
+    product?.media || []
   );
+
+  const hasMedia =
+    galleryImages.length > 0;
+
+  const hasPrimaryImage =
+    galleryImages.filter(
+      (image) => image.isPrimary
+    ).length === 1;
+
+  const hasSecureGallery =
+    hasValidGallery(
+      product?.media || []
+    );
 
   const categoryActive =
     catalog?.categories?.some(
@@ -459,8 +483,16 @@ export default function ProductManagement() {
       passed: hasDefaultVariant,
     },
     {
-      label: "Product media added",
+      label: "At least one product image",
       passed: hasMedia,
+    },
+    {
+      label: "Primary product image selected",
+      passed: hasPrimaryImage,
+    },
+    {
+      label: "Valid optimized product gallery",
+      passed: hasSecureGallery,
     },
   ];
 
@@ -470,7 +502,8 @@ export default function ProductManagement() {
     readiness.every((item) => item.passed) &&
     !detailError &&
     !catalogLoading &&
-    !catalogError;
+    !catalogError &&
+    !mediaBusy;
 
   const handleSubmit = async () => {
     if (busy || !canSubmit) return;
@@ -521,7 +554,7 @@ export default function ProductManagement() {
           <button
             type="button"
             className="sp-button secondary"
-            disabled={busy}
+            disabled={busy || mediaBusy}
             onClick={closeEditor}
           >
             <ArrowLeft size={17} />
@@ -558,6 +591,7 @@ export default function ProductManagement() {
           {[
             "Product Details",
             "Variants & Inventory",
+            "Product Media",
             "Review",
           ].map((label, index) => (
             <div
@@ -651,21 +685,37 @@ export default function ProductManagement() {
           )}
 
           {step === 2 && product && (
-            <VariantManager
-              product={product}
-              variants={variants}
-              disabled={
-                busy ||
-                Boolean(detailError)
-              }
-              onRefresh={refreshProduct}
-              onBack={() => setStep(1)}
-              onNext={() => setStep(3)}
-            />
-          )}
+              <VariantManager
+                product={product}
+                variants={variants}
+                disabled={
+                  busy ||
+                  Boolean(detailError)
+                }
+                onRefresh={refreshProduct}
+                onBack={() => setStep(1)}
+                onNext={() => setStep(3)}
+              />
+            )}
 
-          {step === 3 && product && (
-            <div className="sp-review">
+            {step === 3 && product && (
+              <ProductMediaManager
+                key={product._id}
+                product={product}
+                disabled={
+                  busy ||
+                  !editable ||
+                  Boolean(detailError)
+                }
+                onRefresh={refreshProduct}
+                onBusyChange={setMediaBusy}
+                onBack={() => setStep(2)}
+                onNext={() => setStep(4)}
+              />
+            )}
+
+            {step === 4 && product && (
+              <div className="sp-review">
               <h2>Product Review</h2>
 
               <div className="sp-review-summary">
@@ -706,6 +756,35 @@ export default function ProductManagement() {
                 </div>
               </div>
 
+              <h3>Product Gallery</h3>
+
+              {galleryImages.length > 0 ? (
+                <div className="pm-review-gallery">
+                  {galleryImages.map((image) => (
+                    <div key={image._id}>
+                      <img
+                        src={image.url}
+                        alt={
+                          image.alt ||
+                          product.name
+                        }
+                        loading="lazy"
+                      />
+
+                      {image.isPrimary && (
+                        <small>
+                          Primary Image
+                        </small>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p>
+                  No product images uploaded.
+                </p>
+              )}
+
               <h3>Submission Checklist</h3>
 
               <div className="sp-readiness">
@@ -742,11 +821,20 @@ export default function ProductManagement() {
                     <h4>Product Media Required</h4>
 
                     <p>
-                      Image uploads will be
-                      available in Stage 3D.
-                      Your product can safely
-                      remain saved as a draft.
+                      Upload at least one product
+                      image and select a primary
+                      image before submitting
+                      this product for review.
                     </p>
+
+                    <button
+                      type="button"
+                      className="sp-button secondary"
+                      disabled={busy || mediaBusy}
+                      onClick={() => setStep(3)}
+                    >
+                      Manage Product Images
+                    </button>
                   </div>
                 </div>
               )}
@@ -756,9 +844,9 @@ export default function ProductManagement() {
                   type="button"
                   className="sp-button secondary"
                   disabled={busy}
-                  onClick={() => setStep(2)}
-                >
-                  Back to Variants
+                  onClick={() => setStep(3)}
+                  >
+                    Back to Product Media
                 </button>
 
                 <button
