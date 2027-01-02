@@ -130,3 +130,20 @@ export const getProductError = (error) =>
   error.response?.data?.message ||
   error.message ||
   "Something went wrong. Please try again.";
+
+export const getSellerModerationHistory =
+  async (
+    productId,
+    params = {},
+    signal
+  ) => {
+    const response = await api.get(
+      `${BASE}/${productId}/moderation-history`,
+      {
+        params,
+        signal,
+      }
+    );
+
+    return response.data.data;
+  };

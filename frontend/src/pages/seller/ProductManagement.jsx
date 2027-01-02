@@ -27,6 +27,9 @@ import VariantManager from "../../components/seller/products/VariantManager";
 
 import ProductMediaManager from "../../components/seller/products/ProductMediaManager";
 
+import SellerModerationFeedback
+  from "../../components/seller/products/SellerModerationFeedback";
+
 import {
   getProductImages,
   hasValidGallery,
@@ -508,8 +511,13 @@ export default function ProductManagement() {
   const handleSubmit = async () => {
     if (busy || !canSubmit) return;
 
+    const isResubmission =
+      product.status === "rejected";
+
     const confirmed = window.confirm(
-      "Submit this product for admin review? Editing will be locked while it is pending."
+      isResubmission
+        ? "Resubmit this corrected product for admin review? Editing will be locked until the next moderation decision."
+        : "Submit this product for admin review? Editing will be locked while it is pending."
     );
 
     if (!confirmed) return;
@@ -520,7 +528,9 @@ export default function ProductManagement() {
       await submitSellerProduct(product._id);
 
       toast.success(
-        "Product submitted for review"
+       isResubmission
+          ? "Product resubmitted successfully"
+          : "Product submitted for review"
       );
 
       closeEditor();
@@ -563,28 +573,30 @@ export default function ProductManagement() {
         </div>
 
         {product && (
-          <div className="sp-editor-status">
-            <span
-              className={`sp-status ${product.status}`}
-            >
-              {getStatusLabel(product.status)}
-            </span>
+          <>
+            <div className="sp-editor-status">
+              <span
+                className={`sp-status ${product.status}`}
+              >
+                {getStatusLabel(product.status)}
+              </span>
 
-            {product.status === "rejected" && (
-              <div className="sp-error">
-                Rejection reason:{" "}
-                {product.rejectionReason ||
-                  "No reason provided"}
-              </div>
-            )}
+              {!editable && (
+                <p>
+                  This product is read-only
+                  in its current status.
+                </p>
+              )}
+            </div>
 
-            {!editable && (
-              <p>
-                This product is read-only
-                in its current status.
-              </p>
-            )}
-          </div>
+            <SellerModerationFeedback
+              key={product._id}
+              product={product}
+              disabled={busy || mediaBusy}
+              onRefresh={refreshProduct}
+              onCorrect={() => setStep(1)}
+            />
+          </>
         )}
 
         <div className="sp-stepper">
@@ -871,6 +883,8 @@ export default function ProductManagement() {
 
                     {busy
                       ? "Submitting..."
+                      : product.status === "rejected"
+                      ? "Resubmit for Review"
                       : "Submit for Review"}
                   </button>
                 )}

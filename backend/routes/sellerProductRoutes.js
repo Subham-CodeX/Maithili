@@ -17,6 +17,7 @@ import {
   updateVariant,
   deleteVariant,
   submitProduct,
+  getModerationHistory
 } from "../controllers/sellerProductController.js";
 
 import {
@@ -131,6 +132,13 @@ router.delete(
   "/:id/variants/:variantId/image",
 
   removeVariantImage
+);
+
+// SELLER MODERATION HISTORY
+
+router.get(
+  "/:id/moderation-history",
+  getModerationHistory
 );
 
 // PRODUCT MANAGEMENT

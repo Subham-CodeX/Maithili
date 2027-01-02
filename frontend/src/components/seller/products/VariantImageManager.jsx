@@ -34,8 +34,10 @@ function VariantImageCard({
           <img
             src={image.url}
             alt={
+              variant.sku ||
               variant.color?.name ||
-              variant.sku
+              "Product variant"
+              
             }
             loading="lazy"
           />
@@ -69,7 +71,7 @@ function VariantImageCard({
         </div>
 
         <small>
-          SKU: {variant.sku}
+          SKU: {variant.sku || "Not provided"}
         </small>
 
         <small>

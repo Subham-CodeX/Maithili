@@ -496,7 +496,11 @@ export default function ProductReview({
                     <button
                       type="button"
                       aria-label={
-                        `Preview ${variant.sku}`
+                        `Preview ${
+                          variant.sku ||
+                          variant.color?.name ||
+                          "variant image"
+                        }`
                       }
                       onClick={() =>
                         setPreview(
@@ -506,7 +510,11 @@ export default function ProductReview({
                     >
                       <img
                         src={variant.image.url}
-                        alt={variant.sku}
+                        alt={
+                          variant.sku ||
+                          variant.color?.name ||
+                          "Product variant"
+                        }
                       />
                     </button>
                   ) : (
@@ -516,7 +524,7 @@ export default function ProductReview({
 
                 <div>
                   <strong>
-                    {variant.sku}
+                    {variant.sku || "No SKU provided"}
                   </strong>
 
                   <p>

@@ -9,6 +9,7 @@
   "dev": "nodemon server.js",
   "create-admin": "node scripts/createAdmin.js",
   "seed:catalog": "node scripts/seedCatalog.js",
+  "migrate:sku": "node scripts/migrateOptionalSku.js",
   "test:catalog": "node scripts/testCatalog.js",
   "test:media": "node scripts/testMedia.js",
   "test:cloudinary": "node scripts/testCloudinary.js",

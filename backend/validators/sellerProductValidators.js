@@ -275,16 +275,30 @@ export const validateVariantBody = (
 
   const data = {};
 
-  if (!isUpdate || "sku" in body) {
-    data.sku = text(
-      body.sku,
-      "SKU",
-      3,
-      80
-    ).toUpperCase();
+  if ("sku" in body) {
+    const value = body.sku;
 
-    if (!/^[A-Z0-9_-]+$/.test(data.sku)) {
-      fail("Invalid SKU format");
+    if (
+      value === null ||
+      (
+        typeof value === "string" &&
+        value.trim() === ""
+      )
+    ) {
+      data.sku = undefined;
+    } else {
+      data.sku = text(
+        value,
+        "SKU",
+        3,
+        80
+      ).toUpperCase();
+
+      if (
+        !/^[A-Z0-9_-]+$/.test(data.sku)
+      ) {
+        fail("Invalid SKU format");
+      }
     }
   }
 

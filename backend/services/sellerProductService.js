@@ -28,6 +28,9 @@ import {
   validateSubmissionMedia,
 } from "../validators/submissionMediaValidator.js";
 
+import ProductModerationLog
+  from "../models/ProductModerationLog.js";
+
 const editableStatuses = [
   PRODUCT_STATUS.DRAFT,
   PRODUCT_STATUS.REJECTED,
@@ -445,6 +448,124 @@ export const getSellerProduct = async (
   };
 };
 
+export const getSellerModerationHistory =
+  async (
+    sellerId,
+    productId,
+    rawQuery = {}
+  ) => {
+    const product =
+      await getOwnedProduct({
+        productId,
+        sellerId,
+      });
+
+    const parsePositiveInteger = (
+      value,
+      fallback,
+      max
+    ) => {
+      if (value === undefined) {
+        return fallback;
+      }
+
+      if (
+        typeof value !== "string" &&
+        typeof value !== "number"
+      ) {
+        throw new ApiError(
+          400,
+          "Invalid pagination value",
+          "INVALID_PAGINATION"
+        );
+      }
+
+      if (!/^\d+$/.test(String(value))) {
+        throw new ApiError(
+          400,
+          "Invalid pagination value",
+          "INVALID_PAGINATION"
+        );
+      }
+
+      const parsed = Number(value);
+
+      if (
+        !Number.isSafeInteger(parsed) ||
+        parsed < 1 ||
+        parsed > max
+      ) {
+        throw new ApiError(
+          400,
+          "Pagination value is out of range",
+          "INVALID_PAGINATION"
+        );
+      }
+
+      return parsed;
+    };
+
+    const page =
+      parsePositiveInteger(
+        rawQuery.page,
+        1,
+        10000
+      );
+
+    const limit =
+      parsePositiveInteger(
+        rawQuery.limit,
+        10,
+        50
+      );
+
+    const filter = {
+      product: product._id,
+
+      seller: sellerId,
+    };
+
+    const [history, total] =
+      await Promise.all([
+        ProductModerationLog.find(
+          filter
+        )
+          .select(
+            "action reason previousStatus " +
+            "newStatus submittedAt createdAt " +
+            "productName"
+          )
+          .sort({
+            createdAt: -1,
+            _id: -1,
+          })
+          .skip(
+            (page - 1) * limit
+          )
+          .limit(limit)
+          .lean(),
+
+        ProductModerationLog.countDocuments(
+          filter
+        ),
+      ]);
+
+    return {
+      history,
+
+      pagination: {
+        page,
+        limit,
+        total,
+
+        totalPages: Math.ceil(
+          total / limit
+        ),
+      },
+    };
+  };
+
+
 
 export const createSellerProduct = async (
   sellerId,
@@ -726,6 +847,15 @@ export const updateSellerVariant = async (
     }
 
     Object.assign(variant, data);
+
+    if (
+      Object.prototype.hasOwnProperty.call(
+        data,
+        "sku"
+      )
+    ) {
+      variant.set("sku", data.sku);
+    }
 
     await variant.save({ session });
 

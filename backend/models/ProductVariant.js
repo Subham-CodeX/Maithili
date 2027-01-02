@@ -44,14 +44,37 @@ const productVariantSchema =
       sku: {
         type: String,
 
-        required: true,
-        unique: true,
+        default: undefined,
+
         uppercase: true,
+
         trim: true,
-        minlength: 3,
+
         maxlength: 80,
 
-        match: /^[A-Z0-9_-]+$/,
+        set: (value) => {
+          if (value == null) {
+            return undefined;
+          }
+
+          if (
+            typeof value === "string" &&
+            value.trim() === ""
+          ) {
+            return undefined;
+          }
+
+          return value;
+        },
+
+        validate: {
+          validator: (value) =>
+            value === undefined ||
+            /^[A-Z0-9_-]{3,80}$/.test(value),
+
+          message:
+            "SKU must contain 3 to 80 letters, numbers, underscores or hyphens",
+        },
       },
 
       color: {
@@ -381,6 +404,23 @@ productVariantSchema.index(
 
     partialFilterExpression: {
       isDefault: true,
+    },
+  }
+);
+
+productVariantSchema.index(
+  {
+    sku: 1,
+  },
+  {
+    name: "sku_optional_unique",
+
+    unique: true,
+
+    partialFilterExpression: {
+      sku: {
+        $type: "string",
+      },
     },
   }
 );

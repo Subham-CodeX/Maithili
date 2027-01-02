@@ -12,6 +12,7 @@ import {
   updateSellerVariant,
   deleteSellerVariant,
   submitSellerProduct,
+  getSellerModerationHistory,
 } from "../services/sellerProductService.js";
 
 const respond = (
@@ -190,3 +191,20 @@ export const submitProduct = asyncHandler(
     );
   }
 );
+
+export const getModerationHistory =
+  asyncHandler(
+    async (req, res) => {
+      respond(
+        res,
+
+        await getSellerModerationHistory(
+          req.user._id,
+          req.params.id,
+          req.query
+        ),
+
+        "Moderation history retrieved"
+      );
+    }
+  );

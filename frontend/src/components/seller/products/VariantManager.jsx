@@ -171,8 +171,20 @@ export default function VariantManager({
         );
       }
 
+      const sku =
+        form.sku.trim().toUpperCase();
+
+      if (
+        sku &&
+        !/^[A-Z0-9_-]{3,80}$/.test(sku)
+      ) {
+        throw new Error(
+          "SKU must contain 3 to 80 letters, numbers, underscores or hyphens."
+        );
+      }
+
       const payload = {
-        sku: form.sku.trim().toUpperCase(),
+        sku,
 
         color: {
           name: form.colorName.trim(),
@@ -249,7 +261,11 @@ export default function VariantManager({
     if (locked || !editable) return;
 
     const confirmed = window.confirm(
-      `Delete variant ${variant.sku}?`
+      `Delete variant ${
+        variant.sku ||
+        variant.color?.name ||
+        variant._id
+      }?`
     );
 
     if (!confirmed) return;
@@ -341,7 +357,7 @@ export default function VariantManager({
                 </h4>
 
                 <small>
-                  {variant.sku} · {variant.size}
+                  {variant.sku || "No SKU"} · {variant.size}
                 </small>
               </div>
 
@@ -486,15 +502,12 @@ export default function VariantManager({
           <fieldset disabled={locked}>
             <div className="sp-form-grid">
               <label>
-                SKU *
+                SKU (Optional)
 
                 <input
-                  required
-                  minLength={3}
                   maxLength={80}
-                  pattern="[A-Za-z0-9_-]+"
                   value={form.sku}
-                  placeholder="MTH-BAN-001-MR"
+                  placeholder="Enter SKU if available(MTH-BAN-001-MR)"
                   onChange={(e) =>
                     setField(
                       "sku",
@@ -502,6 +515,11 @@ export default function VariantManager({
                     )
                   }
                 />
+
+                <small>
+                  Leave blank if this product
+                  does not have an SKU.
+                </small>
               </label>
 
               <label>
