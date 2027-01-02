@@ -19,10 +19,36 @@ import {
   submitProduct,
 } from "../controllers/sellerProductController.js";
 
+import {
+  checkMediaUploadAccess,
+  getMedia,
+  uploadImages,
+  reorderImages,
+  setPrimaryImage,
+  replaceImage,
+  removeImage,
+  uploadVariantImage,
+  removeVariantImage,
+} from "../controllers/productMediaController.js";
+
+import {
+  uploadProductImages,
+  uploadSingleImage,
+  requireUploadedImages,
+  requireUploadedImage,
+} from "../middleware/uploadMiddleware.js";
+
+import {
+  mediaUploadLimiter,
+} from "../middleware/mediaRateLimiter.js";
+
 const router = express.Router();
 
 router.use((req, res, next) => {
-  res.set("Cache-Control", "no-store");
+  res.set(
+    "Cache-Control",
+    "no-store"
+  );
 
   next();
 });
@@ -32,7 +58,7 @@ router.use(
   sellerOnly
 );
 
-// Static routes must appear before /:id.
+// SELLER CATALOG
 
 router.get(
   "/catalog",
@@ -44,7 +70,70 @@ router.get(
   getStats
 );
 
-// Product management
+// PRODUCT MEDIA
+
+router.get(
+  "/:id/media",
+  getMedia
+);
+
+router.post(
+  "/:id/media",
+
+  mediaUploadLimiter,
+  checkMediaUploadAccess,
+  uploadProductImages,
+  requireUploadedImages,
+  uploadImages
+);
+
+router.patch(
+  "/:id/media/reorder",
+
+  reorderImages
+);
+
+router.patch(
+  "/:id/media/:mediaId/primary",
+
+  setPrimaryImage
+);
+
+router.patch(
+  "/:id/media/:mediaId",
+
+  mediaUploadLimiter,
+  checkMediaUploadAccess,
+  uploadSingleImage,
+  requireUploadedImage,
+  replaceImage
+);
+
+router.delete(
+  "/:id/media/:mediaId",
+
+  removeImage
+);
+
+// VARIANT MEDIA
+
+router.put(
+  "/:id/variants/:variantId/image",
+
+  mediaUploadLimiter,
+  checkMediaUploadAccess,
+  uploadSingleImage,
+  requireUploadedImage,
+  uploadVariantImage
+);
+
+router.delete(
+  "/:id/variants/:variantId/image",
+
+  removeVariantImage
+);
+
+// PRODUCT MANAGEMENT
 
 router
   .route("/")
@@ -57,7 +146,7 @@ router
   .patch(updateProduct)
   .delete(deleteProduct);
 
-// Variant management
+// VARIANT MANAGEMENT
 
 router.post(
   "/:id/variants",
@@ -69,7 +158,7 @@ router
   .patch(updateVariant)
   .delete(deleteVariant);
 
-// Product submission
+// PRODUCT SUBMISSION
 
 router.post(
   "/:id/submit",

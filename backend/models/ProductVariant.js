@@ -176,16 +176,36 @@ const productVariantSchema =
       image: {
         url: {
           type: String,
-
           default: "",
-
           match: /^(https:\/\/\S+)?$/i,
         },
 
         publicId: {
           type: String,
-
           default: "",
+        },
+
+        width: {
+          type: Number,
+          default: 0,
+          min: 0,
+        },
+
+        height: {
+          type: Number,
+          default: 0,
+          min: 0,
+        },
+
+        format: {
+          type: String,
+          default: "",
+        },
+
+        bytes: {
+          type: Number,
+          default: 0,
+          min: 0,
         },
       },
 

@@ -24,6 +24,10 @@ import {
   validateVariantBody,
 } from "../validators/sellerProductValidators.js";
 
+import {
+  isManagedMedia,
+} from "./mediaCleanupService.js";
+
 const editableStatuses = [
   PRODUCT_STATUS.DRAFT,
   PRODUCT_STATUS.REJECTED,
@@ -796,35 +800,101 @@ export const deleteSellerVariant = async (
   });
 };
 
-export const submitSellerProduct = async (
-  sellerId,
-  id
-) => {
-  return transaction(async (session) => {
-    const product = await lockProduct(
-      id,
-      sellerId,
-      session
+export const submitSellerProduct =
+  async (
+    sellerId,
+    id
+  ) => {
+    return transaction(
+      async (session) => {
+        const product =
+          await lockProduct(
+            id,
+            sellerId,
+            session
+          );
+
+        await lockCategorySelection(
+          product.category,
+          product.subcategory,
+          session
+        );
+
+        await validateProductForSubmission(
+          product
+        );
+
+        const images =
+          product.media.filter(
+            (item) =>
+              item.type === "image"
+          );
+
+        const primaryImages =
+          images.filter(
+            (item) => item.isPrimary
+          );
+
+        if (
+          primaryImages.length !== 1
+        ) {
+          throw new ApiError(
+            400,
+
+            "Select one primary product image",
+
+            "PRIMARY_IMAGE_REQUIRED"
+          );
+        }
+
+        const expectedPrefix =
+          `${process.env.MEDIA_ROOT_FOLDER?.trim() || "maithili"}` +
+          `/sellers/${sellerId}` +
+          `/products/${product._id}/gallery/`;
+
+        const invalidImage =
+          images.some(
+            (image) =>
+              !isManagedMedia(
+                image.publicId
+              ) ||
+
+              !image.publicId.startsWith(
+                expectedPrefix
+              ) ||
+
+              !image.url ||
+
+              image.format !== "webp"
+          );
+
+        if (invalidImage) {
+          throw new ApiError(
+            400,
+
+            "Upload all product images through the secure media manager",
+
+            "INVALID_PRODUCT_MEDIA"
+          );
+        }
+
+        product.status =
+          PRODUCT_STATUS.PENDING;
+
+        product.submittedAt =
+          new Date();
+
+        product.reviewedAt = null;
+
+        product.reviewedBy = null;
+
+        product.rejectionReason = "";
+
+        await product.save({
+          session,
+        });
+
+        return product;
+      }
     );
-
-    await lockCategorySelection(
-      product.category,
-      product.subcategory,
-      session
-    );
-
-    await validateProductForSubmission(product);
-
-    product.status = PRODUCT_STATUS.PENDING;
-
-    product.submittedAt = new Date();
-
-    product.reviewedAt = null;
-    product.reviewedBy = null;
-    product.rejectionReason = "";
-
-    await product.save({ session });
-
-    return product;
-  });
-};
+  };

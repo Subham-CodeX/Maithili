@@ -21,6 +21,13 @@ import Subcategory from "./models/Subcategory.js";
 import Product from "./models/Product.js";
 import ProductVariant from "./models/ProductVariant.js";
 
+import MediaCleanupJob from "./models/MediaCleanupJob.js";
+
+import {
+  startMediaCleanupWorker,
+  stopMediaCleanupWorker,
+} from "./services/mediaCleanupService.js";
+
 const PORT =
   process.env.PORT ||
   5000;
@@ -74,6 +81,8 @@ const startServer = async () => {
       Product.init(),
 
       ProductVariant.init(),
+
+      MediaCleanupJob.init(),
     ]);
 
     console.log(
@@ -83,6 +92,10 @@ const startServer = async () => {
     console.log(
       "Catalog database indexes ready"
     );
+
+    if (isCloudinaryConfigured()) {
+      startMediaCleanupWorker();
+    }
 
     console.log(
       "Authentication models initialized"
@@ -189,6 +202,7 @@ const shutdown = async (
 
   const closeDatabase =
     async () => {
+      await stopMediaCleanupWorker();
       await mongoose.disconnect();
 
       process.exit(0);

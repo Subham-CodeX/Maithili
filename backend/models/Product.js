@@ -23,9 +23,7 @@ const mediaSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-
       enum: Object.values(MEDIA_TYPE),
-
       default: MEDIA_TYPE.IMAGE,
     },
 
@@ -34,7 +32,6 @@ const mediaSchema = new mongoose.Schema(
       required: true,
       trim: true,
       maxlength: 2048,
-
       match: /^https:\/\/\S+$/i,
     },
 
@@ -55,13 +52,39 @@ const mediaSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
-
       validate: Number.isSafeInteger,
     },
-  },
 
+    isPrimary: {
+      type: Boolean,
+      default: false,
+    },
+
+    width: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    height: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    format: {
+      type: String,
+      default: "",
+    },
+
+    bytes: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+  },
   {
-    _id: false,
+    _id: true,
   }
 );
 
