@@ -22,6 +22,7 @@ import Product from "./models/Product.js";
 import ProductVariant from "./models/ProductVariant.js";
 
 import MediaCleanupJob from "./models/MediaCleanupJob.js";
+import MediaUploadIntent from "./models/MediaUploadIntent.js";
 
 import {
   startMediaCleanupWorker,
@@ -83,6 +84,8 @@ const startServer = async () => {
       ProductVariant.init(),
 
       MediaCleanupJob.init(),
+
+      MediaUploadIntent.init(),
     ]);
 
     console.log(

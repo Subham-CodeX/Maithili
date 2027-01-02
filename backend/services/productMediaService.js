@@ -29,6 +29,11 @@ import {
   enqueueMediaCleanup,
 } from "./mediaCleanupService.js";
 
+import {
+  commitUploadIntents,
+  abandonUploadIntents,
+} from "./mediaUploadIntentService.js";
+
 const editableStatuses = [
   PRODUCT_STATUS.DRAFT,
   PRODUCT_STATUS.REJECTED,
@@ -310,18 +315,11 @@ const imageData = (
 const queueRollback = async (
   uploadedImages
 ) => {
-  for (const image of uploadedImages) {
-    try {
-      await enqueueMediaCleanup(
-        image.publicId
-      );
-    } catch (error) {
-      console.error(
-        "Manual media cleanup required:",
-        image.publicId
-      );
-    }
-  }
+  await abandonUploadIntents(
+    uploadedImages,
+
+    "Product media transaction not committed"
+  );
 };
 
 export const authorizeMediaUpload =
@@ -482,6 +480,11 @@ export const addProductImages =
           await lockedProduct.save({
             session,
           });
+
+          await commitUploadIntents(
+            uploadedImages,
+            session
+          );
 
           return getGalleryResult(
             lockedProduct
@@ -749,6 +752,11 @@ export const replaceProductImage =
             session,
           });
 
+          await commitUploadIntents(
+            [uploaded],
+            session
+          );
+
           await enqueueMediaCleanup(
             oldPublicId,
             session
@@ -931,6 +939,11 @@ export const saveVariantImage =
           await variant.save({
             session,
           });
+
+          await commitUploadIntents(
+            [uploaded],
+            session
+          );
 
           await enqueueMediaCleanup(
             oldPublicId,

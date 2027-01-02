@@ -14,7 +14,8 @@
   "test:cloudinary": "node scripts/testCloudinary.js",
   "test:submission": "node scripts/testSubmissionMedia.js",
   "test:integration": "node scripts/testIntegration.js",
-  "test:all": "npm run test:media && npm run test:submission && npm run test:catalog && npm run test:integration && npm run test:cloudinary"
+  "test:recovery": "node scripts/testMediaRecovery.js",
+  "test:all": "npm run test:media && npm run test:submission && npm run test:catalog && npm run test:integration && npm run test:recovery && npm run test:cloudinary"
 },
   "keywords": [],
   "author": "",

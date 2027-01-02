@@ -16,6 +16,14 @@ import {
 
 import ApiError from "../utils/ApiError.js";
 
+import {
+  reserveUploadIntent,
+  beginUploadIntent,
+  markUploadCompleted,
+  abandonUploadIntent,
+  abandonUploadIntents,
+} from "./mediaUploadIntentService.js";
+
 const validateObjectId = (value) => {
   const id = String(value || "");
 
@@ -158,7 +166,9 @@ export const uploadProcessedImage =
       !Buffer.isBuffer(
         processedImage?.buffer
       ) ||
+
       processedImage.buffer.length === 0 ||
+
       processedImage.format !== "webp"
     ) {
       throw new ApiError(
@@ -171,95 +181,189 @@ export const uploadProcessedImage =
     const publicId =
       createMediaPublicId(options);
 
-    const cloudinary = getCloudinary();
+    const tracked =
+      options.purpose !==
+      MEDIA_PURPOSE.TEST;
 
-    let result;
+    const cloudinary =
+      getCloudinary();
+
+
+    if (tracked) {
+      await reserveUploadIntent(
+        publicId,
+        options
+      );
+    }
 
     try {
-      result = await new Promise(
-        (resolve, reject) => {
-          const stream =
-            cloudinary.uploader.upload_stream(
-              {
-                public_id: publicId,
+      if (tracked) {
+        await beginUploadIntent(
+          publicId
+        );
+      }
 
-                resource_type: "image",
+      const result =
+        await new Promise(
+          (resolve, reject) => {
+            let stream;
 
-                type: "upload",
-
-                format: "webp",
-
-                overwrite: false,
-
-                unique_filename: false,
-
-                use_filename: false,
-
-                timeout:
-                  MEDIA_LIMITS.UPLOAD_TIMEOUT,
-              },
-
-              (error, response) => {
-                if (error) {
-                  return reject(error);
-                }
-
-                if (!response) {
-                  return reject(
+            const timeout =
+              setTimeout(
+                () => {
+                  reject(
                     new Error(
-                      "Empty upload response"
+                      "Cloudinary upload timed out"
                     )
                   );
-                }
 
-                resolve(response);
+                  stream?.destroy();
+                },
+
+                MEDIA_LIMITS.UPLOAD_TIMEOUT
+              );
+
+            const finish = (
+              error,
+              response
+            ) => {
+              clearTimeout(timeout);
+
+              if (error) {
+                return reject(error);
               }
-            );
 
-          stream.once("error", reject);
+              if (!response) {
+                return reject(
+                  new Error(
+                    "Empty upload response"
+                  )
+                );
+              }
 
-          stream.end(
-            processedImage.buffer
-          );
-        }
-      );
+              resolve(response);
+            };
+
+            try {
+              stream =
+                cloudinary.uploader.upload_stream(
+                  {
+                    public_id: publicId,
+                    resource_type: "image",
+                    type: "upload",
+                    format: "webp",
+                    overwrite: false,
+                    unique_filename: false,
+                    use_filename: false,
+                    timeout:
+                      MEDIA_LIMITS.UPLOAD_TIMEOUT,
+                  },
+
+                  finish
+                );
+
+              stream.once(
+                "error",
+                finish
+              );
+
+              stream.end(
+                processedImage.buffer
+              );
+            } catch (error) {
+              finish(error);
+            }
+          }
+        );
 
       if (
         result.public_id !== publicId ||
+
         typeof result.secure_url !==
           "string" ||
+
         !result.secure_url.startsWith(
           "https://"
-        )
+        ) ||
+
+        result.format !== "webp" ||
+
+        !Number.isSafeInteger(
+          result.width
+        ) ||
+
+        !Number.isSafeInteger(
+          result.height
+        ) ||
+
+        !Number.isSafeInteger(
+          result.bytes
+        ) ||
+
+        result.width <= 0 ||
+
+        result.height <= 0 ||
+
+        result.bytes <= 0 ||
+
+        result.width >
+          MEDIA_LIMITS.OUTPUT_WIDTH ||
+
+        result.height >
+          MEDIA_LIMITS.OUTPUT_HEIGHT
       ) {
         throw new Error(
           "Invalid cloud upload response"
         );
       }
 
-      return {
+      const image = {
         url: result.secure_url,
-
         publicId: result.public_id,
-
         width: result.width,
-
         height: result.height,
-
         format: result.format,
-
         bytes: result.bytes,
       };
-    } catch {
-      // Best-effort cleanup for an upload
-      // that may have reached Cloudinary.
-      try {
-        await deleteCloudImage(publicId);
-      } catch {
-        console.error(
-          "Media cleanup required:",
-          publicId
+
+      if (tracked) {
+        await markUploadCompleted(
+          publicId,
+          image
         );
+      }
+
+      return image;
+    } catch (error) {
+      if (tracked) {
+        try {
+          await abandonUploadIntent(
+            publicId,
+            error.message
+          );
+        } catch {
+          // The persisted lease allows
+          // recovery after DB reconnect.
+
+          console.error(
+            "Upload recovery deferred:",
+            publicId
+          );
+        }
+      } else {
+        // Preserve existing standalone
+        // Cloudinary test behaviour.
+
+        try {
+          await deleteCloudImage(
+            publicId
+          );
+        } catch {
+          console.error(
+            "Test asset cleanup required:",
+            publicId
+          );
+        }
       }
 
       throw new ApiError(
@@ -307,13 +411,24 @@ export const uploadMultipleCloudImages =
       );
     }
 
+    const processedImages = [];
+
+    for (const file of files) {
+      processedImages.push(
+        await processImage(file)
+      );
+    }
+
     const uploadedImages = [];
 
     try {
-      for (const file of files) {
+      for (
+        const processedImage
+        of processedImages
+      ) {
         const image =
-          await uploadCloudImage(
-            file,
+          await uploadProcessedImage(
+            processedImage,
             options
           );
 
@@ -322,7 +437,10 @@ export const uploadMultipleCloudImages =
 
       return uploadedImages;
     } catch (error) {
-      const cleanupResults =
+      if (
+        options.purpose ===
+        MEDIA_PURPOSE.TEST
+      ) {
         await Promise.allSettled(
           uploadedImages.map(
             (image) =>
@@ -331,19 +449,13 @@ export const uploadMultipleCloudImages =
               )
           )
         );
+      } else {
+        await abandonUploadIntents(
+          uploadedImages,
 
-      cleanupResults.forEach(
-        (result, index) => {
-          if (
-            result.status === "rejected"
-          ) {
-            console.error(
-              "Media cleanup required:",
-              uploadedImages[index].publicId
-            );
-          }
-        }
-      );
+          "Partial batch upload failed"
+        );
+      }
 
       throw error;
     }

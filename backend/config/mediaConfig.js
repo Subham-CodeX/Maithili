@@ -62,3 +62,20 @@ export const getMediaRootFolder = () => {
 
   return folder;
 };
+
+export const MEDIA_RECOVERY_CONFIG =
+  Object.freeze({
+    UPLOAD_LEASE_MS:
+      30 * 60 * 1000,
+
+    RECOVERY_GRACE_MS:
+      5 * 60 * 1000,
+
+    LATE_UPLOAD_RECHECK_MS:
+      24 * 60 * 60 * 1000,
+
+    RETENTION_MS:
+      7 * 24 * 60 * 60 * 1000,
+
+    RECOVERY_BATCH_SIZE: 20,
+  });
