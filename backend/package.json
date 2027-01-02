@@ -17,7 +17,8 @@
   "test:integration": "node scripts/testIntegration.js",
   "test:recovery": "node scripts/testMediaRecovery.js",
   "test:moderation": "node scripts/testModeration.js",
-  "test:all": "npm run test:media && npm run test:submission && npm run test:catalog && npm run test:integration && npm run test:recovery && npm run test:moderation && npm run test:cloudinary"
+  "test:public-catalog": "node scripts/testPublicCatalog.js",
+  "test:all": "npm run test:media && npm run test:submission && npm run test:catalog && npm run test:integration && npm run test:recovery && npm run test:moderation && npm run test:public-catalog && npm run test:cloudinary"
 },
   "keywords": [],
   "author": "",
