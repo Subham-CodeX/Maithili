@@ -563,6 +563,18 @@ productSchema.index(
   }
 );
 
+productSchema.index({
+  status: 1,
+  submittedAt: -1,
+  _id: -1,
+});
+
+productSchema.index({
+  status: 1,
+  reviewedAt: -1,
+  _id: -1,
+});
+
 const Product = mongoose.model(
   "Product",
 

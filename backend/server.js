@@ -29,6 +29,8 @@ import {
   stopMediaCleanupWorker,
 } from "./services/mediaCleanupService.js";
 
+import ProductModerationLog from "./models/ProductModerationLog.js";
+
 const PORT =
   process.env.PORT ||
   5000;
@@ -86,6 +88,8 @@ const startServer = async () => {
       MediaCleanupJob.init(),
 
       MediaUploadIntent.init(),
+
+      ProductModerationLog.init(),
     ]);
 
     console.log(

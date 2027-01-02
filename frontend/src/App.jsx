@@ -35,6 +35,7 @@ import SellerDashboard from "./pages/seller/SellerDashboard";
 import ProductManagement from "./pages/seller/ProductManagement";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import CategoryManagement from "./pages/admin/CategoryManagement";
+import ProductModeration from "./pages/admin/ProductModeration";
 
 // Account pages
 
@@ -71,7 +72,6 @@ const sellerPages = [
 const adminPages = [
   ["users", "User Management"],
   ["sellers", "Seller Management"],
-  ["products", "Product Management"],
   ["orders", "Order Management"],
   ["analytics", "Platform Analytics"],
 ];
@@ -311,6 +311,11 @@ export default function App() {
             <Route
               path="categories"
               element={<CategoryManagement />}
+            />
+
+            <Route
+              path="products"
+              element={<ProductModeration />}
             />
 
             <Route

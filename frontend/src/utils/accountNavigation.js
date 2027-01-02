@@ -80,7 +80,7 @@ const roleModules = {
     },
 
     {
-      label: "Manage Products",
+      label: "Product Moderation",
       path: "products",
       icon: Package,
     },

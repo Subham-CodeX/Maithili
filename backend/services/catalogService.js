@@ -180,20 +180,23 @@ export const getOwnedVariant =
     };
   };
 
-export const validateProductForSubmission =
+export const validateProductReadiness =
   async (
     product,
-    session = null
+    session = null,
+    allowedStatuses = [
+      PRODUCT_STATUS.DRAFT,
+      PRODUCT_STATUS.REJECTED,
+    ]
   ) => {
-    if (
-      ![
-        PRODUCT_STATUS.DRAFT,
-        PRODUCT_STATUS.REJECTED,
-      ].includes(product.status)
+        if (
+      !allowedStatuses.includes(
+        product.status
+      )
     ) {
       throw new ApiError(
         409,
-        "Product cannot be submitted in its current state",
+        "Product cannot be processed in its current state",
         "INVALID_PRODUCT_STATUS"
       );
     }
@@ -310,7 +313,20 @@ export const validateProductForSubmission =
     return true;
   };
 
-
+export const validateProductForSubmission =
+  async (
+    product,
+    session = null
+  ) => {
+    return validateProductReadiness(
+      product,
+      session,
+      [
+        PRODUCT_STATUS.DRAFT,
+        PRODUCT_STATUS.REJECTED,
+      ]
+    );
+  };
 
 export const isProductPublic =
   async (product) => {

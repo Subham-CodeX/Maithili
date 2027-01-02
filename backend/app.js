@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 import roleRoutes from "./routes/roleRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import sellerProductRoutes from "./routes/sellerProductRoutes.js";
+import adminProductRoutes from "./routes/adminProductRoutes.js";
 
 import {
   notFound,
@@ -150,6 +151,11 @@ app.use(
 app.use(
   "/api/v1/seller/products",
   sellerProductRoutes
+);
+
+app.use(
+  "/api/v1/admin/products",
+  adminProductRoutes
 );
 
 app.use(notFound);
